@@ -367,12 +367,12 @@ fn bench_compact_format() {
     for (label, doc) in &cases {
         let t0 = Instant::now();
         let mut legacy_json = Vec::new();
-        craft_figiran_format::write_document_json(&FiniteValue(doc), &native_image_index(doc), &mut legacy_json).unwrap();
+        craft_figcraft_format::write_document_json(&FiniteValue(doc), &native_image_index(doc), &mut legacy_json).unwrap();
         let legacy_write = t0.elapsed();
 
         let t1 = Instant::now();
         let legacy_text = std::str::from_utf8(&legacy_json).unwrap();
-        let (mut legacy_back, _) = craft_figiran_format::read_document_json::<Document>(legacy_text).unwrap();
+        let (mut legacy_back, _) = craft_figcraft_format::read_document_json::<Document>(legacy_text).unwrap();
         if !legacy_back.validate().is_empty() {
             legacy_back.repair();
         }

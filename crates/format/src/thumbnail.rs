@@ -7,7 +7,7 @@ use std::io::{Read, Seek};
 use std::path::Path;
 
 /// Largest `thumbnail.png` read from an archive.
-pub const MAX_THUMBNAIL_BYTES: u64 = craft_figiran_format::MAX_PREVIEW_THUMBNAIL_BYTES;
+pub const MAX_THUMBNAIL_BYTES: u64 = craft_figcraft_format::MAX_PREVIEW_THUMBNAIL_BYTES;
 /// Maximum ZIP index bytes read while locating a Sketch preview.
 const MAX_SKETCH_PREVIEW_METADATA_BYTES: u64 = 64 * 1024 * 1024;
 /// Largest image file read as its own picture.
@@ -30,7 +30,7 @@ pub struct Thumbnail {
 /// The bytes of `thumbnail.png` in a zip archive (`.figiran`, `.fig`); `None` when it isn't a zip,
 /// has no thumbnail, or the thumbnail is larger than [`MAX_THUMBNAIL_BYTES`].
 pub fn thumbnail_png<R: Read + Seek>(archive: R) -> Option<Vec<u8>> {
-    craft_figiran_format::read_preview_thumbnail(archive).ok().flatten()
+    craft_figcraft_format::read_preview_thumbnail(archive).ok().flatten()
 }
 
 /// The bytes of `previews/preview.png` in a `.sketch` zip; `None` as [`thumbnail_png`] gives it.
@@ -223,8 +223,8 @@ pub fn file_preview(path: &Path, fit: u32) -> Preview {
 /// The [`Preview`] of a `.figiran` or `.fig` archive: `thumbnail.png`, and the first page's colour
 /// from `document.json` (`.figiran`) or `meta.json` (`.fig`).
 pub fn archive_preview<R: Read + Seek>(archive: R, fit: u32) -> Preview {
-    let Ok(mut z) = craft_figiran_format::SeekArchive::open(archive, u64::MAX) else { return Preview::default() };
-    let native = craft_figiran_format::read_preview_archive_from(&mut z);
+    let Ok(mut z) = craft_figcraft_format::SeekArchive::open(archive, u64::MAX) else { return Preview::default() };
+    let native = craft_figcraft_format::read_preview_archive_from(&mut z);
     let picture = native.thumbnail_png.and_then(|png| decode_thumbnail(&png, fit));
     let (page, kind) = if native.has_document {
         native.document.as_ref().map(figiran_page).unwrap_or_default()
@@ -236,11 +236,11 @@ pub fn archive_preview<R: Read + Seek>(archive: R, fit: u32) -> Preview {
 }
 
 /// The first page's background in a `.figiran` `document.json`, and the file's kind.
-fn figiran_page(head: &craft_figiran_format::PreviewDocument) -> (Option<[f32; 4]>, figiran_doc::FileKind) {
+fn figiran_page(head: &craft_figcraft_format::PreviewDocument) -> (Option<[f32; 4]>, figiran_doc::FileKind) {
     let page = head.pages.first().and_then(|first| head.nodes.get(&first.to_string())).and_then(|n| n.background.as_ref()).and_then(rgba);
     let kind = match head.kind {
-        craft_figiran_format::PreviewKind::Design => figiran_doc::FileKind::Design,
-        craft_figiran_format::PreviewKind::Board => figiran_doc::FileKind::Board,
+        craft_figcraft_format::PreviewKind::Design => figiran_doc::FileKind::Design,
+        craft_figcraft_format::PreviewKind::Board => figiran_doc::FileKind::Board,
     };
     (page, kind)
 }

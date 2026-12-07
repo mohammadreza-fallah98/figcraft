@@ -242,7 +242,7 @@ pub(crate) fn write_versions<W: Write + Seek>(
             images: v.images().keys().cloned().collect(),
         });
     }
-    let index_bytes = craft_figiran_format::write_version_index(&NativeVersionIndex { versions: index }).map_err(io_err)?;
+    let index_bytes = craft_figcraft_format::write_version_index(&NativeVersionIndex { versions: index }).map_err(io_err)?;
     write_deflated_bytes(writer, &format!("{dir}/index.json"), &index_bytes)
 }
 
@@ -295,7 +295,7 @@ pub(crate) fn write_archive<W: Write + Seek>(
                 head_images: images(&b.head),
             });
         }
-        let branch_bytes = craft_figiran_format::write_branch_index(&NativeBranchIndex { branches: index }).map_err(io_err)?;
+        let branch_bytes = craft_figcraft_format::write_branch_index(&NativeBranchIndex { branches: index }).map_err(io_err)?;
         write_deflated_bytes(z, BRANCH_INDEX, &branch_bytes)?;
     }
     if let Some(lib) = &doc.published {
@@ -309,14 +309,14 @@ pub(crate) fn write_library<W: Write + Seek>(
     lib: &PublishedLibrary,
     written: &BTreeSet<String>,
 ) -> Result<(), FormatError> {
-    let manifest_bytes = craft_figiran_format::library::write_manifest(&library::to_native_manifest(&lib.manifest)).map_err(io_err)?;
-    write_deflated_bytes(writer, craft_figiran_format::library::MANIFEST, &manifest_bytes)?;
-    write_json_entry(writer, craft_figiran_format::library::DOCUMENT, &lib.doc, false)?;
+    let manifest_bytes = craft_figcraft_format::library::write_manifest(&library::to_native_manifest(&lib.manifest)).map_err(io_err)?;
+    write_deflated_bytes(writer, craft_figcraft_format::library::MANIFEST, &manifest_bytes)?;
+    write_json_entry(writer, craft_figcraft_format::library::DOCUMENT, &lib.doc, false)?;
     for (hash, img) in &lib.doc.images {
         if written.contains(hash) || !ImageData::is_valid_key(hash) {
             continue;
         }
-        let member = format!("{}{hash}", craft_figiran_format::library::IMAGES_PREFIX);
+        let member = format!("{}{hash}", craft_figcraft_format::library::IMAGES_PREFIX);
         write_image_stream(writer, &member, img)?;
     }
     Ok(())

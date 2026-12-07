@@ -1421,7 +1421,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-figiran-format"
+name = "craft-figcraft-format"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=d45308b704a4c60e3538c38294b911ba6fa514f0#d45308b704a4c60e3538c38294b911ba6fa514f0"
 dependencies = [
@@ -3047,7 +3047,7 @@ dependencies = [
  "craft-color-transform",
  "craft-develop",
  "craft-fig",
- "craft-figiran-format",
+ "craft-figcraft-format",
  "craft-figma-rest",
  "craft-geom",
  "craft-heif",

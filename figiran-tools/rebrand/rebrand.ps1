@@ -45,10 +45,19 @@ function Convert-Name([string]$v) {
   return 'figiran'
 }
 $evaluator = [Text.RegularExpressions.MatchEvaluator] { param($m) Convert-Name $m.Value }
-function Convert-Text([string]$s) { $replaceRx.Replace($s, $evaluator) }
+# A crate the creator publishes (craft-libs) carries the legacy name in its own name: it stays as it is, or cargo can't find it.
+$keepRx = [regex]::new('craft([-_])' + ('fig' + 'craft') + '\1format', 'IgnoreCase')
+function Convert-Text([string]$s) {
+  $kept = New-Object System.Collections.Generic.List[string]
+  $s = $keepRx.Replace($s, [Text.RegularExpressions.MatchEvaluator] { param($m) $kept.Add($m.Value); "`u{1}K$($kept.Count - 1)`u{2}" })
+  $s = $replaceRx.Replace($s, $evaluator)
+  [regex]::Replace($s, "`u{1}K(\d+)`u{2}", [Text.RegularExpressions.MatchEvaluator] { param($m) $kept[[int]$m.Groups[1].Value] })
+}
 
 # ---- allowlist of documented residuals: a line (not a file) that must keep a real address ----------
 $Allow = @(
+  @{ Repo = 'sub'; Path = '\.(toml|rs|lock)$'; Line = ('craft[-_]' + ('fig' + 'craft') + '[-_]format');
+     Why = 'the name of an external crate published by the creator (craft-libs); renaming it would break the dependency' }
   @{ Repo = 'parent'; Path = '^\.gitmodules$'; Line = '^\s*(url|path)\s*=|^\[submodule';
      Why = 'the submodule folder keeps the upstream creator name (figcraft), like its real GitHub repository' }
 )

@@ -19,7 +19,7 @@ use figiran_doc::{
 
 use crate::{FormatError, MAX_MEMBER, Unpacked, from_json, image_data};
 
-use craft_figiran_format::library as native;
+use craft_figcraft_format::library as native;
 
 // Test helpers use these names when constructing deliberately bounded archive entries.
 #[cfg(test)]
@@ -107,7 +107,7 @@ fn from_native_manifest(m: native::Manifest) -> LibraryManifest {
 /// the images already read from `images/`; what it unpacks comes out of `unpacked` (beyond the
 /// per-part caps).
 pub(crate) fn read(
-    z: &mut impl craft_figiran_format::NativeArchive,
+    z: &mut impl craft_figcraft_format::NativeArchive,
     own: &BTreeMap<String, ImageData>,
     unpacked: &mut Unpacked,
 ) -> Result<Option<PublishedLibrary>, FormatError> {
@@ -151,7 +151,7 @@ pub fn read_library<R: Read + Seek>(r: R) -> Result<Option<PublishedLibrary>, Fo
 /// archive that would unpack to more is refused, or loses the images past it), for libraries from
 /// people the reader doesn't trust (a server).
 pub fn read_library_within<R: Read + Seek>(r: R, max_bytes: u64) -> Result<Option<PublishedLibrary>, FormatError> {
-    let mut z = craft_figiran_format::SeekArchive::open(r, u64::MAX).map_err(corrupt)?;
+    let mut z = craft_figcraft_format::SeekArchive::open(r, u64::MAX).map_err(corrupt)?;
     read(&mut z, &BTreeMap::new(), &mut Unpacked::new(max_bytes))
 }
 

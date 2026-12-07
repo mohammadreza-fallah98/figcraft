@@ -159,8 +159,8 @@ fn version_budget_counts_compressed_bytes() {
         ("versions/b.json", &snap),
         ("versions/c.json", &snap),
     ]);
-    let limits = craft_figiran_format::ArchiveLimits { max_entries: u64::MAX, max_total_bytes: u64::MAX };
-    let mut z = craft_figiran_format::Archive::open(&bytes, limits).unwrap();
+    let limits = craft_figcraft_format::ArchiveLimits { max_entries: u64::MAX, max_total_bytes: u64::MAX };
+    let mut z = craft_figcraft_format::Archive::open(&bytes, limits).unwrap();
     let mut raw = zip::ZipArchive::new(std::io::Cursor::new(bytes.as_slice())).ok();
     let mut issues = Vec::new();
     let start = snap.len() as u64;
@@ -181,15 +181,15 @@ fn a_version_is_admitted_by_the_bytes_it_keeps_in_ram() {
     let index = serde_json::to_vec(&serde_json::json!({"versions": [{"id": "a", "name": "A"}]})).unwrap();
     let doc = doc_json("D");
     let bytes = zip_of(&[("document.json", &doc), ("versions/index.json", &index), ("versions/a.json", &snap)]);
-    let limits = craft_figiran_format::ArchiveLimits { max_entries: u64::MAX, max_total_bytes: u64::MAX };
+    let limits = craft_figcraft_format::ArchiveLimits { max_entries: u64::MAX, max_total_bytes: u64::MAX };
     let run = |budget: &mut u64| {
-        let mut z = craft_figiran_format::Archive::open(&bytes, limits).unwrap();
+        let mut z = craft_figcraft_format::Archive::open(&bytes, limits).unwrap();
         let mut raw = zip::ZipArchive::new(std::io::Cursor::new(bytes.as_slice())).ok();
         let mut issues = Vec::new();
         let mut unpacked = Unpacked::new(MAX_UNPACKED);
         read_versions(&mut z, raw.as_mut(), "versions", &std::collections::BTreeMap::new(), &mut issues, budget, &mut unpacked)
     };
-    let member = craft_figiran_format::Archive::open(&bytes, limits).unwrap().compressed_size("versions/a.json").unwrap();
+    let member = craft_figcraft_format::Archive::open(&bytes, limits).unwrap().compressed_size("versions/a.json").unwrap();
     let mut budget = u64::MAX;
     let kept = run(&mut budget);
     let Snapshot::Stored(stored) = &kept[0].snapshot else { panic!("a loaded version stays compressed") };

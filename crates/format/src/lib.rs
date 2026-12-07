@@ -64,7 +64,7 @@ use serde_json::Value;
 use serde_json::json;
 use sha2::Digest;
 
-pub use craft_figiran_format::{
+pub use craft_figcraft_format::{
     BRANCH_INDEX, BranchEntry as NativeBranchEntry, BranchIndex as NativeBranchIndex, BranchState as NativeBranchState, DOCUMENT_RATIO, EXTENSION,
     FORMAT, FormatError, IMAGE_BUDGET, ImageBudget, MAX_BRANCHES, MAX_DOCUMENT, MAX_MEMBER, MAX_UNPACKED, MAX_VERSION_BYTES, MAX_VERSION_DESCRIPTION,
     MAX_VERSION_INDEX, MAX_VERSION_NAME, MAX_VERSIONS, ReadBudget, VERSION, VersionEntry as NativeVersionEntry, VersionIndex as NativeVersionIndex,
@@ -293,7 +293,7 @@ type ImageIndex = Option<BTreeSet<String>>;
 /// Retain native metadata for codecs this build cannot probe. Decoders still enforce their
 /// own allocation limits; these dimensions never authorize decoding or allocation.
 fn restore_image_dimensions(text: &str, images: &mut BTreeMap<String, ImageData>) -> Result<(), FormatError> {
-    let header = craft_figiran_format::read_header(text).map_err(|e| FormatError::Corrupt(e.to_string()))?;
+    let header = craft_figcraft_format::read_header(text).map_err(|e| FormatError::Corrupt(e.to_string()))?;
     for (hash, (width, height)) in header.image_dimensions {
         if let Some(image) = images.get_mut(&hash).filter(|image| image.width == 0 && image.height == 0) {
             image.width = width;
@@ -303,10 +303,10 @@ fn restore_image_dimensions(text: &str, images: &mut BTreeMap<String, ImageData>
     Ok(())
 }
 
-pub(crate) fn native_image_index(doc: &Document) -> Vec<craft_figiran_format::ImageIndexEntry> {
+pub(crate) fn native_image_index(doc: &Document) -> Vec<craft_figcraft_format::ImageIndexEntry> {
     doc.images
         .iter()
-        .map(|(hash, image)| craft_figiran_format::ImageIndexEntry { hash: hash.clone(), width: image.width, height: image.height })
+        .map(|(hash, image)| craft_figcraft_format::ImageIndexEntry { hash: hash.clone(), width: image.width, height: image.height })
         .collect()
 }
 
@@ -493,7 +493,7 @@ pub fn to_json(doc: &Document) -> Result<Value, FormatError> {
     {
         let compact = compact::CompactDocument::new(doc);
         let mut bytes = Vec::new();
-        craft_figiran_format::write_document_json(&FiniteValue(&compact), &native_image_index(doc), &mut bytes).map_err(io_err)?;
+        craft_figcraft_format::write_document_json(&FiniteValue(&compact), &native_image_index(doc), &mut bytes).map_err(io_err)?;
         serde_json::from_slice(&bytes).map_err(io_err)
     }
 }
@@ -502,7 +502,7 @@ pub fn to_json(doc: &Document) -> Result<Value, FormatError> {
 /// NaN and infinite numbers are written as `0`.
 pub fn write_json(doc: &Document, w: impl Write) -> Result<(), FormatError> {
     let compact = compact::CompactDocument::new(doc);
-    craft_figiran_format::write_document_json(&FiniteValue(&compact), &native_image_index(doc), w).map_err(io_err)
+    craft_figcraft_format::write_document_json(&FiniteValue(&compact), &native_image_index(doc), w).map_err(io_err)
 }
 
 /// Parse `document.json` content.
@@ -536,10 +536,10 @@ pub(crate) fn json_options() -> zip::write::SimpleFileOptions {
 /// `files` (name, bytes; a `/` in a name makes a folder) as one zip archive: several exports
 /// delivered as a single download (#969).
 pub fn zip_files<'a>(files: impl IntoIterator<Item = (&'a str, &'a [u8])>) -> Result<Vec<u8>, FormatError> {
-    craft_figiran_format::write_archive(files.into_iter().map(|(name, bytes)| craft_figiran_format::Member {
+    craft_figcraft_format::write_archive(files.into_iter().map(|(name, bytes)| craft_figcraft_format::Member {
         name,
         bytes,
-        compression: craft_figiran_format::Compression::Deflated,
+        compression: craft_figcraft_format::Compression::Deflated,
     }))
     .map_err(io_err)
 }
@@ -608,7 +608,7 @@ pub(crate) fn load_limited(bytes: &[u8], budget: ImageBudget, total: u64) -> Res
         return Ok(Loaded { issues, ..Loaded::from(doc) });
     }
     let mut z =
-        craft_figiran_format::Archive::open(bytes, craft_figiran_format::ArchiveLimits { max_entries: u64::MAX, max_total_bytes: u64::MAX })
+        craft_figcraft_format::Archive::open(bytes, craft_figcraft_format::ArchiveLimits { max_entries: u64::MAX, max_total_bytes: u64::MAX })
             .map_err(|e| FormatError::Corrupt(e.to_string()))?;
     // The raw zip handle only raw-copies version snapshots: skip parsing the central directory a
     // second time when the archive has no history (as the file-based path does).
@@ -618,7 +618,7 @@ pub(crate) fn load_limited(bytes: &[u8], budget: ImageBudget, total: u64) -> Res
 }
 
 fn load_archive<R: std::io::Read + std::io::Seek>(
-    z: &mut impl craft_figiran_format::NativeArchive,
+    z: &mut impl craft_figcraft_format::NativeArchive,
     mut raw: Option<&mut zip::ZipArchive<R>>,
     budget: ImageBudget,
     total: u64,
@@ -657,7 +657,7 @@ fn load_archive<R: std::io::Read + std::io::Seek>(
 /// with why. The document's own images (`own`) are read first, so a file past the budget loses
 /// the images only its history uses before its own.
 fn read_images(
-    z: &mut impl craft_figiran_format::NativeArchive,
+    z: &mut impl craft_figcraft_format::NativeArchive,
     own: Option<&BTreeSet<String>>,
     budget: ImageBudget,
     unpacked: &mut Unpacked,
@@ -763,7 +763,7 @@ fn report_lost_images(
 /// most `budget` compressed bytes of snapshots. Damaged entries are skipped and reported in
 /// `issues`; nothing here fails the load.
 fn read_versions<R: std::io::Read + std::io::Seek>(
-    z: &mut impl craft_figiran_format::NativeArchive,
+    z: &mut impl craft_figcraft_format::NativeArchive,
     mut raw: Option<&mut zip::ZipArchive<R>>,
     dir: &str,
     images: &BTreeMap<String, ImageData>,
@@ -777,7 +777,7 @@ fn read_versions<R: std::io::Read + std::io::Seek>(
     }
     let index = match unpacked
         .read(z, &index_name, MAX_VERSION_INDEX)
-        .and_then(|b| craft_figiran_format::read_version_index(&b).map_err(|e| FormatError::Corrupt(e.to_string())))
+        .and_then(|b| craft_figcraft_format::read_version_index(&b).map_err(|e| FormatError::Corrupt(e.to_string())))
     {
         Ok(v) => v,
         Err(e) => {
@@ -851,7 +851,7 @@ fn read_versions<R: std::io::Read + std::io::Seek>(
 /// The branches of an archive (none when it has no index), parsed. Damaged entries are skipped and
 /// reported in `issues`; nothing here fails the load.
 fn read_branches<R: std::io::Read + std::io::Seek>(
-    z: &mut impl craft_figiran_format::NativeArchive,
+    z: &mut impl craft_figcraft_format::NativeArchive,
     mut raw: Option<&mut zip::ZipArchive<R>>,
     images: &BTreeMap<String, ImageData>,
     issues: &mut Vec<String>,
@@ -862,7 +862,7 @@ fn read_branches<R: std::io::Read + std::io::Seek>(
     }
     let index = match unpacked
         .read(z, BRANCH_INDEX, MAX_VERSION_INDEX)
-        .and_then(|b| craft_figiran_format::read_branch_index(&b).map_err(|e| FormatError::Corrupt(e.to_string())))
+        .and_then(|b| craft_figcraft_format::read_branch_index(&b).map_err(|e| FormatError::Corrupt(e.to_string())))
     {
         Ok(v) => v,
         Err(e) => {
@@ -1022,7 +1022,7 @@ fn read_image_index_dims(text: &str) -> BTreeMap<String, (u32, u32)> {
 struct LocalZipArchive(craft_zip::SeekableArchive<std::fs::File>);
 
 #[cfg(not(target_arch = "wasm32"))]
-impl craft_figiran_format::NativeArchive for LocalZipArchive {
+impl craft_figcraft_format::NativeArchive for LocalZipArchive {
     fn contains(&self, name: &str) -> bool {
         self.0.contains(name)
     }
@@ -1135,7 +1135,7 @@ fn load_archive_lazy(
     archive_len: u64,
     cache_bytes: u64,
 ) -> Result<Loaded, FormatError> {
-    use craft_figiran_format::NativeArchive as _;
+    use craft_figcraft_format::NativeArchive as _;
 
     let packed = z.compressed_size("document.json").unwrap_or(0);
     let limit = document_limit(packed, archive_len);

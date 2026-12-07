@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::sync::Arc;
 
-use craft_figiran_format::{Header, MAX_DOCUMENT};
+use craft_figcraft_format::{Header, MAX_DOCUMENT};
 use figiran_doc::anim::motion::TimelineSettings;
 use figiran_doc::color::{BlendMode, Color, ColorProfile};
 use figiran_doc::geom::Affine;
@@ -43,7 +43,7 @@ pub(crate) fn json_uses_compact(json: &[u8]) -> bool {
     if !text.contains("\"mirror\"") && !text.contains("\"vectorRef\"") && !text.contains("\"vectors\"") && !text.contains("\\u") {
         return false;
     }
-    craft_figiran_format::read_document_json::<Value>(text).ok().is_some_and(|(doc, _)| {
+    craft_figcraft_format::read_document_json::<Value>(text).ok().is_some_and(|(doc, _)| {
         doc.get("vectors").is_some_and(|v| !v.is_null())
             || doc.get("nodes").and_then(Value::as_object).is_some_and(|nodes| {
                 nodes.values().any(|n| n.get("mirror").and_then(Value::as_bool) == Some(true) || n.get("vectorRef").is_some_and(|v| !v.is_null()))
@@ -55,9 +55,9 @@ pub(crate) fn json_uses_compact(json: &[u8]) -> bool {
 /// header and version first.
 pub(crate) fn parse_compact_document(text: &str) -> Result<(Document, Header), FormatError> {
     if !text.contains("\"mirror\"") && !text.contains("\"vectorRef\"") && !text.contains("\\u") {
-        return craft_figiran_format::read_document_json::<Document>(text).map_err(|e| match e {
-            craft_figiran_format::ReadDocumentError::Json(error) => FormatError::Corrupt(error.to_string()),
-            craft_figiran_format::ReadDocumentError::NewerVersion(error) => FormatError::Newer(error.0),
+        return craft_figcraft_format::read_document_json::<Document>(text).map_err(|e| match e {
+            craft_figcraft_format::ReadDocumentError::Json(error) => FormatError::Corrupt(error.to_string()),
+            craft_figcraft_format::ReadDocumentError::NewerVersion(error) => FormatError::Newer(error.0),
         });
     }
     parse_compact_document_with_budget(text, materialized_budget(text.len()))
@@ -65,8 +65,8 @@ pub(crate) fn parse_compact_document(text: &str) -> Result<(Document, Header), F
 
 /// [`parse_compact_document`] with an explicit materialized memory budget.
 pub(crate) fn parse_compact_document_with_budget(text: &str, budget: usize) -> Result<(Document, Header), FormatError> {
-    let header = craft_figiran_format::read_header(text).map_err(|e| FormatError::Corrupt(e.to_string()))?;
-    craft_figiran_format::check_version(&header).map_err(|e| FormatError::Newer(e.0))?;
+    let header = craft_figcraft_format::read_header(text).map_err(|e| FormatError::Corrupt(e.to_string()))?;
+    craft_figcraft_format::check_version(&header).map_err(|e| FormatError::Newer(e.0))?;
     let mut de = serde_json::Deserializer::from_str(text);
     let wire = CompactDocSeed { budget }.deserialize(&mut de).map_err(|e| FormatError::Corrupt(e.to_string()))?;
     de.end().map_err(|e| FormatError::Corrupt(e.to_string()))?;
