@@ -729,25 +729,7 @@ impl Worker {
                         break;
                     }
                 }
-                // Busy from before it looks at the render until its preview is handed over and the
-                // UI woken, so `in_flight` holds until then: once the full render is done (stored
-                // before the render thread's `finished`), this sees it and hands over nothing.
-                busy.store(true, std::sync::atomic::Ordering::SeqCst);
-                let still_rendering = || refined_seen.load(std::sync::atomic::Ordering::SeqCst) < seq;
-                let mut sent = true;
-                if still_rendering()
-                    && let Some(d) = preview_with(&job, &mut retained)
-                    && still_rendering()
-                {
-                    sent = preview_tx.send(answering(d, seq)).is_ok();
-                    preview_ctx.request_repaint_of(viewport);
-                }
-                busy.store(false, std::sync::atomic::Ordering::SeqCst);
-                if !sent {
-                    break;
-                }
-            }
-        });
+            });
         if let Err(e) = watchdog {
             log::error!("render preview thread: {e}");
         }
