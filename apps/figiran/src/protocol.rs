@@ -62,7 +62,7 @@ const KEY: &str = r"Software\Classes\figiran";
 /// Write the registration unless the command already points at `exe`.
 #[cfg(windows)]
 fn write(exe: &str) -> winsafe::SysResult<()> {
-    use winsafe::{HKEY, RegistryValue, co, prelude::*};
+    use winsafe::{HKEY, RegistryValue, co};
 
     let command = open_command(exe);
     let command_key = format!(r"{KEY}\shell\open\command");
