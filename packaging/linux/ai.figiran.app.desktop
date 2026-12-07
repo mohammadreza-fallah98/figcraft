@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=FigIran
+Name[ru]=FigIran
 GenericName=Interface Design Tool
+GenericName[ru]=Инструмент для дизайна интерфейсов
 Comment=Design and prototype user interfaces
+Comment[ru]=Дизайн и прототипирование пользовательских интерфейсов
 Exec=figiran %U
 TryExec=figiran
 Icon=ai.figiran.app
@@ -11,4 +14,5 @@ StartupNotify=true
 StartupWMClass=ai.figiran.app
 Categories=Graphics;2DGraphics;VectorGraphics;X-Design;
 Keywords=design;interface;ui;ux;prototype;wireframe;mockup;vector;layout;components;
-MimeType=application/x-figiran;image/svg+xml;image/png;image/jpeg;application/x-sketch;x-scheme-handler/figiran;
+Keywords[ru]=дизайн;интерфейс;ui;ux;прототип;вайрфрейм;макет;вектор;вёрстка;верстка;компоненты;
+MimeType=application/x-figiran;image/svg+xml;image/png;image/jpeg;application/x-sketch;application/x-fig-design;application/x-jam-board;x-scheme-handler/figiran;

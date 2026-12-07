@@ -110,7 +110,7 @@ fn publishing_collections_hides_and_versions_variables() {
     ex(&mut s, "variable.update", json!({"variable": "radius", "hiddenFromPublishing": true}));
     let r = ex(&mut s, "library.publish", json!({}));
     assert_eq!(r["variables"], 2);
-    let r = ex(&mut s, "library.publish", json!({"include": ["_Scratch"]}));
+    let r = ex(&mut s, "library.publish", json!({"include": ["_Scratch"], "exclude": ["Theme"]}));
     assert_eq!((r["collections"].as_u64(), r["variables"].as_u64()), (Some(1), Some(1)));
     ex(&mut s, "library.publish", json!({"include": ["Theme", "_Scratch"]}));
     let r = ex(&mut s, "library.publish", json!({"exclude": ["_Scratch"]}));
@@ -181,6 +181,30 @@ fn library_update_follows(s: &mut Session, lib: &mut Session, local: &str, [inne
     assert_eq!(fill(s, outer), "0000FF");
     ex(s, "edit.redo", json!({}));
     healthy(s);
+}
+
+#[test]
+fn sorting_collections_leaves_library_copies_in_place() {
+    let d = dir("sortcolls");
+    let lib_path = path_str(&d.join("theme.figiran"));
+    let mut lib = Session::new();
+    theme(&mut lib);
+    let lid = publish_to(&mut lib, &lib_path);
+
+    let mut s = Session::new();
+    ex(&mut s, "library.add", json!({"path": lib_path}));
+    ex(&mut s, "variable.createCollection", json!({"name": "b"}));
+    let rect = idv(&ex(&mut s, "shape.rectangle", json!({"x": 0, "y": 0, "width": 20, "height": 20})));
+    ex(&mut s, "library.bindVariable", json!({"library": lid, "variable": "primary", "field": "fill", "ids": [rect]}));
+    ex(&mut s, "variable.createCollection", json!({"name": "a"}));
+    let names = |s: &Session| s.doc().unwrap().variables.collections.iter().map(|c| c.name.clone()).collect::<Vec<_>>();
+    let copy_at = names(&s).iter().position(|n| n == "Theme").unwrap();
+    ex(&mut s, "variable.sortCollections", json!({}));
+    let after = names(&s);
+    assert_eq!(after.iter().position(|n| n == "Theme"), Some(copy_at), "the library copy keeps its place: {after:?}");
+    let own: Vec<_> = local_collections(s.doc().unwrap()).map(|c| c.name.clone()).collect();
+    assert_eq!(own, ["a", "b"]);
+    healthy(&s);
 }
 
 #[test]
@@ -549,4 +573,56 @@ fn stored_variable_ids_keep_library_alias_dependencies() {
     assert!(!copy.values.is_empty());
     assert!(copy.values.values().all(|v| *v == VariableValue::Alias(map.variables[target].clone())));
     assert!(dest.variables.collections.iter().any(|c| c.name == "Base"));
+}
+
+/// A library with collection `coll` (Main/Alt), a colour variable `var` and a paint style `var`
+/// bound to it, published to `path`; returns (the library session, its id).
+fn styled_library(path: &str, coll: &str, var: &str, main: &str, alt: &str) -> (Session, String) {
+    let mut lib = Session::new();
+    ex(&mut lib, "variable.createCollection", json!({"name": coll, "modes": ["Main", "Alt"]}));
+    let v = ex(&mut lib, "variable.create", json!({"collection": coll, "name": var, "type": "color", "values": {"Main": main, "Alt": alt}}))["id"]
+        .clone();
+    let style = ex(&mut lib, "style.create", json!({"type": "paint", "name": var, "value": main}))["id"].clone();
+    ex(&mut lib, "style.bind", json!({"style": style, "field": "fill", "variable": v}));
+    let lid = publish_to(&mut lib, path);
+    (lib, lid)
+}
+
+#[test]
+fn accepting_updates_keeps_variables_only_library_styles_use() {
+    let d = dir("accept-style-vars");
+    let (pa, pb) = (path_str(&d.join("a.figiran")), path_str(&d.join("b.figiran")));
+    let (mut a, la) = styled_library(&pa, "TokensA", "accent", "#1565c0", "#2e7d32");
+    let (_b, lb) = styled_library(&pb, "TokensB", "primary", "#7b1fa2", "#00838f");
+
+    let mut s = Session::new();
+    let frame = idv(&ex(&mut s, "frame.create", json!({"x": 0, "y": 0, "width": 200, "height": 200})));
+    let ra = idv(&ex(&mut s, "shape.rectangle", json!({"x": 10, "y": 10, "width": 20, "height": 20, "parent": frame})));
+    let rb = idv(&ex(&mut s, "shape.rectangle", json!({"x": 50, "y": 10, "width": 20, "height": 20, "parent": frame})));
+    ex(&mut s, "library.add", json!({"path": pa}));
+    ex(&mut s, "library.add", json!({"path": pb}));
+    ex(&mut s, "library.applyStyle", json!({"library": la, "style": "accent", "id": ra}));
+    ex(&mut s, "library.applyStyle", json!({"library": lb, "style": "primary", "id": rb}));
+    ex(&mut s, "library.setVariableMode", json!({"library": la, "collection": "TokensA", "mode": "Alt", "ids": [frame]}));
+    ex(&mut s, "library.setVariableMode", json!({"library": lb, "collection": "TokensB", "mode": "Alt", "ids": [frame]}));
+    assert_eq!(fill(&s, ra), "2E7D32");
+    assert_eq!(fill(&s, rb), "00838F");
+    healthy(&s);
+
+    ex(&mut a, "variable.set", json!({"variable": "accent", "mode": "Alt", "value": "#ef6c00"}));
+    republish(&mut a);
+    let r = ex(&mut s, "library.acceptUpdates", json!({}));
+    assert_eq!(r["variables"], 1, "{r}");
+
+    let doc = s.doc().unwrap();
+    for name in ["accent", "primary"] {
+        let v = doc.variables.variables.iter().find(|v| v.name == name && is_remote_variable(doc, &v.id));
+        assert!(v.is_some(), "library variable copy `{name}` was deleted");
+        let id = &v.unwrap().id;
+        assert!(doc.libraries.variables.iter().any(|r| &r.local == id), "record of `{name}` was deleted");
+    }
+    assert_eq!(fill(&s, ra), "EF6C00");
+    assert_eq!(fill(&s, rb), "00838F");
+    healthy(&s);
+    let _ = std::fs::remove_dir_all(&d);
 }

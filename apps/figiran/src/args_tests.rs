@@ -72,3 +72,23 @@ fn file_urls_are_paths() {
         assert_eq!(file_url_path(bad), None, "{bad}");
     }
 }
+
+#[test]
+fn allowed_servers_confine_with_the_roots_and_never_carry_a_key() {
+    let server = "--automation-allow-server=wss://figiran.example.com/team";
+    // Without roots nothing is confined, so an allowlist would only mislead: it stops the app.
+    assert!(parse(&args(&[server])).roots().is_err());
+    assert!(parse(&args(&[])).roots().is_ok_and(|r| r.is_none()));
+
+    let dir = std::env::temp_dir().join(format!("figiran-allow-server-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let root = format!("--automation-write-root={}", dir.display());
+    let roots = parse(&args(&[&root, server])).roots().unwrap().unwrap();
+    assert!(roots.allowed_servers().iter().all(|s| s.starts_with("wss://figiran.example.com") && s.contains("/team")));
+    assert!(parse(&args(&[&root])).roots().unwrap().unwrap().allowed_servers().is_empty());
+    for bad in ["wss://figiran.example.com/?key=secret", "https://figiran.example.com/", ""] {
+        let refused = parse(&args(&[&root, "--automation-allow-server", bad])).roots();
+        assert!(refused.as_ref().is_err_and(|e| !e.contains("secret")), "{bad}: {refused:?}");
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}

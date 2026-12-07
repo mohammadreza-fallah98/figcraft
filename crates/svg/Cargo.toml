@@ -9,6 +9,8 @@ description = "FigIran SVG export (shapes, gradients, images, strokes, effects a
 workspace = true
 
 [dependencies]
+craft-xml = { workspace = true }
+craft-svg = { workspace = true }
 figiran-geom = { workspace = true }
 figiran-color = { workspace = true }
 figiran-doc = { workspace = true }

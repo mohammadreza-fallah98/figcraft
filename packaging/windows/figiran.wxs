@@ -89,6 +89,11 @@
         <ProgId Id="Figiran.Sketch" Description="Sketch Document" Icon="FigiranExe" IconIndex="0" />
         <RegistryValue Root="HKMU" Key="Software\Classes\Figiran.Sketch\shell\open\command" Value="&quot;[#FigiranExe]&quot; &quot;%1&quot;" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\.sketch\OpenWithProgids" Name="Figiran.Sketch" Value="" Type="string" />
+        <!-- .fig design files and .jam boards (opened as a copy): "Open with" only too. -->
+        <ProgId Id="Figiran.Design" Description="Design File" Icon="FigiranExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Figiran.Design\shell\open\command" Value="&quot;[#FigiranExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.fig\OpenWithProgids" Name="Figiran.Design" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.jam\OpenWithProgids" Name="Figiran.Design" Value="" Type="string" />
 
         <!-- "Open with" app list and the Run dialog (Win+R "figiran"). -->
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\figiran.exe" Name="FriendlyAppName" Value="FigIran" Type="string" />
@@ -99,6 +104,8 @@
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\figiran.exe\SupportedTypes" Name=".jpg" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\figiran.exe\SupportedTypes" Name=".jpeg" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\figiran.exe\SupportedTypes" Name=".sketch" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\figiran.exe\SupportedTypes" Name=".fig" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\figiran.exe\SupportedTypes" Name=".jam" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\figiran.exe" Value="[#FigiranExe]" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\FigIran" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
       </Component>

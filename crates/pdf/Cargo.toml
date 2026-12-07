@@ -9,6 +9,7 @@ description = "FigIran PDF export (krilla): vector shapes, gradients, embedded i
 workspace = true
 
 [dependencies]
+craft-pdf = { workspace = true, features = ["write"] }
 figiran-geom = { workspace = true }
 figiran-color = { workspace = true }
 figiran-doc = { workspace = true }

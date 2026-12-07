@@ -62,6 +62,24 @@
     ],
     [
       "-1",
+      "Software\\Classes\\Figiran.Design\\shell\\open\\command",
+      "",
+      "\"[#FigiranExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.fig\\OpenWithProgids",
+      "Figiran.Design",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.jam\\OpenWithProgids",
+      "Figiran.Design",
+      ""
+    ],
+    [
+      "-1",
       "Software\\Classes\\Applications\\figiran.exe",
       "FriendlyAppName",
       "FigIran"
@@ -106,6 +124,18 @@
       "-1",
       "Software\\Classes\\Applications\\figiran.exe\\SupportedTypes",
       ".sketch",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\figiran.exe\\SupportedTypes",
+      ".fig",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\figiran.exe\\SupportedTypes",
+      ".jam",
       ""
     ],
     [

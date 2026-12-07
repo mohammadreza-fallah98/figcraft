@@ -22,6 +22,8 @@ const TABLE: &[(&str, u8)] = &[
     ("engine", 5),
     ("ui-egui", 6),
     ("mcp", 6),
+    // The in-app agent: providers, the tool loop and the bridge to the open window.
+    ("agent", 6),
     // Live sessions over the network (WebSockets): above the engine, beside the UI.
     ("collab-net", 6),
     // Company portal login (HTTPS client, credential store): no FigIran crate below it, used by the UI.
@@ -80,5 +82,7 @@ fn same_layer_ok(from: &str, to: &str) -> bool {
             | ("figiran-render", "figiran-format")
             | ("figiran-mcp", "figiran-collab-net")
             | ("figiran-ui-egui", "figiran-portal")
+            | ("figiran-agent", "figiran-mcp")
+            | ("figiran-ui-egui", "figiran-agent")
     )
 }
