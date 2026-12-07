@@ -335,6 +335,7 @@ mod popup_width_tests;
 mod portal_tests;
 #[cfg(test)]
 mod portal_upload_tests;
+#[cfg(test)]
 mod present_copy_link_tests;
 #[cfg(test)]
 mod present_links_tests;
