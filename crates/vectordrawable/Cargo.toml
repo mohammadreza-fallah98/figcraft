@@ -9,6 +9,7 @@ description = "FigIran Android Vector Drawable export (shapes, strokes, gradient
 workspace = true
 
 [dependencies]
+craft-vectordrawable.workspace = true
 figiran-geom = { workspace = true }
 figiran-color = { workspace = true }
 figiran-doc = { workspace = true }

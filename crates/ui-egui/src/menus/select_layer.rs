@@ -24,10 +24,13 @@ pub(super) fn select_layer_menu(app: &mut FigApp, ui: &mut Ui, pos: egui::Pos2, 
     let p = app.to_page(pos);
     let Ok(ds) = app.session.ds() else { return false };
     let tol = 2.0 / ds.view.zoom.max(1e-6);
-    let opts = figiran_doc::geometry::HitOpts { locked: true };
+    let opts = figiran_doc::geometry::HitOpts { locked: true, ..Default::default() };
     let layers: Vec<(figiran_doc::NodeId, usize, String, bool)> = {
         let result = figiran_engine::booleans::result_outline(&ds.doc, &ds.selection);
-        figiran_doc::geometry::layers_at_opts(&ds.doc, ds.page, p, tol, Some(&result), opts)
+        let image = |paint: &figiran_color::ImagePaint, n: &figiran_doc::Node, lp: figiran_geom::Point| {
+            figiran_engine::image_hit::coverage(&ds.doc, paint, n, lp)
+        };
+        figiran_doc::geometry::layers_at_opts(&ds.doc, ds.page, p, tol, Some(&result), opts, Some(&image))
             .into_iter()
             .take(40)
             .filter_map(|(id, depth)| {
