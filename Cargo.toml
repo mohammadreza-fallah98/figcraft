@@ -170,8 +170,7 @@ eframe = { version = "0.37", default-features = false }
 rfd = "0.17"
 arboard = { version = "3.6", default-features = false }
 webbrowser = "1"
-# Company portal login (crates/portal): a blocking HTTPS client and the OS credential store.
-ureq = { version = "3", default-features = false, features = ["rustls"] }
+# Company portal login (crates/portal): the OS credential store (its blocking HTTPS client is the `ureq` above).
 keyring = { version = "3", default-features = false, features = ["windows-native", "apple-native"] }
 
 [workspace.lints.rust]
